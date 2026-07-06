@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>LexiPro - Vocabulary Builder</title>
+<style>
+:root {
+  --bg: #f5f7fa;
+  --surface: #fff;
+  --surface2: #f0f2f5;
+  --primary: #4f46e5;
+  --primary-light: #818cf8;
+  --primary-dark: #3730a3;
+  --text: #1e293b;
+  --text2: #64748b;
+  --text3: #94a3b8;
+  --border: #e2e8f0;
+  --green: #10b981;
+  --green-bg: #d1fae5;
+  --yellow: #f59e0b;
+  --yellow-bg: #fef3c7;
+  --red: #ef4444;
+  --red-bg: #fee2e2;
+  --blue: #3b82f6;
+  --blue-bg: #dbeafe;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.2s ease;
+  --nav-height: 64px;
+  --header-height: 56px;
+}
+.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface2: #334155;
+  --primary: #818cf8;
+  --primary-dark: #4f46e5;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --border: #334155;
+  --green-bg: #064e3b;
+  --yellow-bg: #78350f;
+  --red-bg: #7f1d1d;
+  --blue-bg: #1e3a5f;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow:hidden;height:100dvh;transition:background var(--transition),color var(--transition)}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;position:relative;overflow:hidden}
+header{height:var(--header-height);display:flex;align-items:center;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;transition:background var(--transition)}
+header h1{font-size:18px;font-weight:700;color:var(--primary)}
+header .subtitle{font-size:11px;color:var(--text3);font-weight:400;margin-left:auto}
+.main-content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 8px 0}
+.tab-content{display:none;padding:16px;animation:fadeIn 0.25s ease}
+.tab-content.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes flipIn{from{transform:rotateY(90deg);opacity:0}to{transform:rotateY(0);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Bottom Nav */
+nav{height:var(--nav-height);display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;transition:background var(--transition)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:transparent;color:var(--text3);font-size:10px;font-weight:500;cursor:pointer;transition:color var(--transition);-webkit-tap-highlight-color:transparent;padding:4px 0}
+nav button.active{color:var(--primary)}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.active svg{stroke:var(--primary)}
+nav button .badge{position:absolute;top:2px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px}
+nav button{position:relative}
+
+/* Cards */
+.card{background:var(--surface);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);transition:all var(--transition);margin-bottom:12px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:14px;font-weight:600;color:var(--text2)}
+.diff-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block}
+.diff-1{background:var(--green-bg);color:var(--green)}
+.diff-2{background:var(--yellow-bg);color:var(--yellow)}
+.diff-3{background:var(--red-bg);color:var(--red)}
+.cat-badge{font-size:10px;color:var(--text3);background:var(--surface2);padding:2px 8px;border-radius:10px;display:inline-block}
+
+/* Learn Tab */
+.learn-stats{display:flex;gap:12px;margin-bottom:16px}
+.learn-stat{flex:1;background:var(--surface);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1px solid var(--border)}
+.learn-stat .num{font-size:22px;font-weight:700;color:var(--primary)}
+.learn-stat .label{font-size:10px;color:var(--text3);margin-top:2px}
+.word-card{background:var(--surface);border-radius:var(--radius);padding:0;box-shadow:var(--shadow-lg);border:1px solid var(--border);transition:all 0.3s ease;min-height:240px;display:flex;flex-direction:column;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.word-card .card-front,.word-card .card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;min-height:240px;width:100%}
+.word-card .card-back{display:none}
+.word-card.flipped .card-front{display:none}
+.word-card.flipped .card-back{display:flex;animation:flipIn 0.3s ease}
+.word-card .common{font-size:20px;font-weight:700;color:var(--primary);margin-bottom:8px}
+.word-card .hint{font-size:12px;color:var(--text3)}
+.word-card .professional{font-size:28px;font-weight:800;color:var(--text);margin-bottom:8px}
+.word-card .definition{font-size:14px;color:var(--text2);text-align:center;margin-bottom:12px;max-width:320px}
+.word-card .example{font-size:13px;color:var(--text3);font-style:italic;text-align:center;padding:12px 16px;background:var(--surface2);border-radius:var(--radius-sm);max-width:320px;line-height:1.4}
+.word-card .example::before{content:"\201C"}
+.word-card .example::after{content:"\201D"}
+.word-card .cat-label{position:absolute;top:12px;left:12px;font-size:10px;color:var(--text3);background:var(--surface2);padding:2px 8px;border-radius:6px}
+.word-card .tap-hint{position:absolute;bottom:12px;color:var(--text3);font-size:11px;opacity:0.6}
+.review-buttons{display:flex;gap:8px;margin-top:16px}
+.review-buttons button{flex:1;padding:12px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:all var(--transition);-webkit-tap-highlight-color:transparent}
+.btn-hard{background:var(--red-bg);color:var(--red)}
+.btn-good{background:var(--yellow-bg);color:var(--yellow)}
+.btn-easy{background:var(--green-bg);color:var(--green)}
+.btn-hard:active,.btn-good:active,.btn-easy:active{transform:scale(0.95)}
+.word-controls{margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap}
+.word-controls select,.word-controls input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--surface);color:var(--text);outline:none;transition:border var(--transition)}
+.word-controls select:focus,.word-controls input:focus{border-color:var(--primary)}
+.word-controls input::placeholder{color:var(--text3)}
+.word-controls .search-wrap{flex:2;min-width:140px;position:relative}
+.word-controls .search-wrap input{padding-left:36px;width:100%}
+.word-controls .search-wrap .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.word-controls select{flex:1}
+
+/* Quiz Tab */
+.quiz-type-selector{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.quiz-type-btn{display:flex;align-items:center;gap:16px;padding:16px;background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all var(--transition);-webkit-tap-highlight-color:transparent;text-align:left}
+.quiz-type-btn:active{transform:scale(0.98)}
+.quiz-type-btn.selected{border-color:var(--primary);background:var(--blue-bg)}
+.quiz-type-btn .icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.quiz-type-btn .info h3{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px}
+.quiz-type-btn .info p{font-size:12px;color:var(--text3)}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.quiz-header .q-progress{font-size:13px;color:var(--text2);font-weight:500}
+.quiz-header .q-title{font-size:14px;font-weight:600;color:var(--primary)}
+.quiz-question{text-align:center;margin-bottom:20px}
+.quiz-question .q-common{font-size:24px;font-weight:700;color:var(--text);margin-bottom:8px}
+.quiz-question .q-prompt{font-size:14px;color:var(--text2)}
+.quiz-question .q-sentence{font-size:16px;color:var(--text);line-height:1.6;padding:16px;background:var(--surface2);border-radius:var(--radius-sm);margin-top:8px}
+.quiz-question .q-sentence .blank{display:inline-block;min-width:80px;border-bottom:2px solid var(--primary);color:var(--primary);font-weight:600}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-size:15px;cursor:pointer;transition:all var(--transition);-webkit-tap-highlight-color:transparent;text-align:left;color:var(--text);font-weight:500}
+.quiz-option:active{transform:scale(0.98)}
+.quiz-option.selected{border-color:var(--primary);background:var(--blue-bg)}
+.quiz-option.correct{border-color:var(--green);background:var(--green-bg)}
+.quiz-option.wrong{border-color:var(--red);background:var(--red-bg)}
+.quiz-option:disabled{cursor:default;opacity:0.8}
+.quiz-input-wrap{display:flex;gap:8px;margin-bottom:16px}
+.quiz-input-wrap input{flex:1;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:16px;background:var(--surface);color:var(--text);outline:none;transition:border var(--transition)}
+.quiz-input-wrap input:focus{border-color:var(--primary)}
+.quiz-input-wrap input:disabled{opacity:0.6}
+.quiz-input-wrap button{padding:14px 24px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.quiz-input-wrap button:active{transform:scale(0.95)}
+.quiz-input-wrap button:disabled{opacity:0.5}
+.quiz-feedback{text-align:center;padding:16px;border-radius:var(--radius-sm);margin-bottom:16px;font-weight:600;font-size:15px;animation:slideUp 0.3s ease}
+.quiz-feedback.correct{background:var(--green-bg);color:var(--green)}
+.quiz-feedback.wrong{background:var(--red-bg);color:var(--red)}
+.quiz-feedback .fb-def{font-weight:400;font-size:13px;margin-top:4px;color:var(--text2)}
+.quiz-next-btn{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:16px;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.quiz-next-btn:active{transform:scale(0.98)}
+.quiz-next-btn:disabled{opacity:0.5}
+.quiz-results{text-align:center}
+.quiz-results .score-circle{width:120px;height:120px;border-radius:50%;border:6px solid var(--primary);display:flex;align-items:center;justify-content:center;margin:20px auto;font-size:36px;font-weight:800;color:var(--primary)}
+.quiz-results .score-label{font-size:14px;color:var(--text2);margin-bottom:24px}
+.quiz-results .result-stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.quiz-results .result-stat span:first-child{color:var(--text2)}
+.quiz-results .result-stat span:last-child{font-weight:600;color:var(--text)}
+.start-quiz-btn{width:100%;padding:16px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius-sm);font-size:16px;font-weight:600;cursor:pointer;transition:all var(--transition);margin-top:12px}
+.start-quiz-btn:active{transform:scale(0.98)}
+.start-quiz-btn:disabled{opacity:0.5}
+
+/* Flip Cards Quiz */
+.flip-card-area{perspective:1000px;min-height:280px;margin-bottom:16px}
+.flip-card-inner{position:relative;width:100%;min-height:280px;transition:transform 0.5s ease;transform-style:preserve-3d;cursor:pointer}
+.flip-card-inner.flipped{transform:rotateY(180deg)}
+.flip-card-front,.flip-card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;background:var(--surface);border-radius:var(--radius);border:2px solid var(--border);min-height:280px}
+.flip-card-back{transform:rotateY(180deg);border-color:var(--primary)}
+.flip-card-front .fc-common{font-size:22px;font-weight:700;color:var(--primary);margin-bottom:8px}
+.flip-card-front .fc-hint{font-size:13px;color:var(--text3)}
+.flip-card-back .fc-prof{font-size:28px;font-weight:800;color:var(--text);margin-bottom:8px}
+.flip-card-back .fc-def{font-size:14px;color:var(--text2);text-align:center}
+.flip-card-back .fc-example{font-size:13px;color:var(--text3);font-style:italic;text-align:center;margin-top:12px;padding:12px;background:var(--surface2);border-radius:var(--radius-sm)}
+.flip-controls{display:flex;gap:8px}
+.flip-controls button{flex:1;padding:12px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.flip-rate-hard{background:var(--red-bg);color:var(--red)}
+.flip-rate-good{background:var(--yellow-bg);color:var(--yellow)}
+.flip-rate-easy{background:var(--green-bg);color:var(--green)}
+.flip-controls button:active{transform:scale(0.95)}
+
+/* Progress Tab */
+.progress-header{text-align:center;margin-bottom:20px}
+.progress-header h2{font-size:20px;font-weight:700}
+.progress-header p{font-size:13px;color:var(--text2);margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border-radius:var(--radius-sm);padding:16px;text-align:center;border:1px solid var(--border)}
+.stat-card .stat-num{font-size:28px;font-weight:800;color:var(--primary)}
+.stat-card .stat-label{font-size:11px;color:var(--text3);margin-top:4px}
+.stat-card .stat-icon{font-size:24px;margin-bottom:4px}
+.streak-section{margin-bottom:20px}
+.streak-section h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text2)}
+.streak-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.streak-day{aspect-ratio:1;border-radius:3px;background:var(--surface2);font-size:7px;display:flex;align-items:center;justify-content:center;color:var(--text3);position:relative;min-height:0}
+.streak-day.active-l1{background:var(--green-bg);opacity:0.4}
+.streak-day.active-l2{background:var(--green-bg);opacity:0.6}
+.streak-day.active-l3{background:var(--green);opacity:0.7}
+.streak-day.active-l4{background:var(--green)}
+.streak-day.today{border:2px solid var(--primary)}
+.streak-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.streak-labels span{font-size:8px;color:var(--text3);text-align:center}
+.streak-months{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.streak-marker{font-size:8px;font-weight:600;color:var(--text3)}
+.streak-info{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.streak-info .streak-count{font-size:14px;color:var(--text2)}
+.streak-info .streak-count strong{color:var(--primary);font-size:18px}
+.mastered-section h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text2)}
+.mastered-list{display:flex;flex-wrap:wrap;gap:6px}
+.mastered-chip{font-size:12px;padding:4px 10px;background:var(--green-bg);color:var(--green);border-radius:12px;font-weight:500}
+
+/* Settings Tab */
+.settings-group{margin-bottom:20px}
+.settings-group h3{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px}
+.setting-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting-item:last-child{border-bottom:none}
+.setting-item .si-left{display:flex;flex-direction:column}
+.setting-item .si-label{font-size:15px;font-weight:500;color:var(--text)}
+.setting-item .si-desc{font-size:12px;color:var(--text3);margin-top:2px}
+.toggle{width:48px;height:28px;background:var(--text3);border-radius:14px;position:relative;cursor:pointer;transition:background var(--transition);flex-shrink:0}
+.toggle.active{background:var(--primary)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform var(--transition)}
+.toggle.active::after{transform:translateX(20px)}
+.btn-danger{width:100%;padding:14px;background:var(--red-bg);color:var(--red);border:2px solid var(--red);border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;transition:all var(--transition);margin-bottom:8px}
+.btn-danger:active{transform:scale(0.98)}
+.btn-export{width:100%;padding:14px;background:var(--surface);color:var(--primary);border:2px solid var(--primary);border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;transition:all var(--transition);margin-bottom:8px}
+.btn-export:active{transform:scale(0.98)}
+.dark-mode-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+
+/* Empty State */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px}
+.empty-state h3{font-size:16px;font-weight:600;color:var(--text2);margin-bottom:8px}
+.empty-state p{font-size:13px}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 24px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;z-index:1000;opacity:0;transition:opacity 0.3s ease;pointer-events:none;max-width:360px;text-align:center}
+.toast.show{opacity:1}
+
+/* Print Styles */
+@media print {
+  body{background:#fff;overflow:visible}
+  #app{max-width:100%;height:auto;overflow:visible}
+  header,nav,.word-controls,.review-buttons,.quiz-type-selector,.quiz-next-btn,.start-quiz-btn,.flip-controls,.quiz-input-wrap{display:none!important}
+  .tab-content{display:block!important;padding:0!important}
+  .card{border:1px solid #ddd;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .word-card{box-shadow:none;border:1px solid #ddd;min-height:auto}
+  .word-card .card-back{display:flex!important}
+  .word-card .card-front{display:none!important}
+  .word-card .tap-hint{display:none}
+  .word-card .cat-label{display:none}
+  .print-header{text-align:center;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid #333}
+  .print-header h1{font-size:28px;color:#333}
+  .print-header p{font-size:14px;color:#666}
+  .print-word{display:flex;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
+  .print-word .pw-common{width:180px;font-weight:600}
+  .print-word .pw-prof{width:140px;color:#4f46e5;font-weight:600}
+  .print-word .pw-def{flex:1;color:#666}
+  .print-category{margin-bottom:16px}
+  .print-category h3{font-size:16px;margin-bottom:8px;color:#333;border-bottom:2px solid #4f46e5;padding-bottom:4px}
+  .progress-section,.settings-group,.quiz-section{display:none!important}
+  .main-content{overflow:visible!important;height:auto!important}
+}
+
+/* Scrollbar */
+.main-content::-webkit-scrollbar{width:4px}
+.main-content::-webkit-scrollbar-track{background:transparent}
+.main-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Responsive */
+@media(min-width:768px){
+  #app{max-width:640px}
+  .word-card{min-height:280px}
+  .word-card .card-front,.word-card .card-back{min-height:280px;padding:40px 32px}
+}
+@media(max-width:360px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat-card{padding:12px}
+  .stat-card .stat-num{font-size:22px}
+  .word-card .common{font-size:18px}
+  .word-card .professional{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>LexiPro</h1>
+    <div class="subtitle" id="dueCount"></div>
+  </header>
+
+  <div class="main-content" id="mainContent">
+    <!-- Learn Tab -->
+    <div class="tab-content active" id="tabLearn">
+      <div class="word-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search words..." autocomplete="off">
+        </div>
+        <select id="catFilter"><option value="all">All Categories</option></select>
+      </div>
+      <div class="learn-stats" id="learnStats">
+        <div class="learn-stat"><div class="num" id="dueNum">0</div><div class="label">Due Today</div></div>
+        <div class="learn-stat"><div class="num" id="totalNum">0</div><div class="label">Total Words</div></div>
+        <div class="learn-stat"><div class="num" id="masteredNum">0</div><div class="label">Mastered</div></div>
+      </div>
+      <div id="learnContent"></div>
+    </div>
+
+    <!-- Quiz Tab -->
+    <div class="tab-content" id="tabQuiz">
+      <div id="quizContent"></div>
+    </div>
+
+    <!-- Progress Tab -->
+    <div class="tab-content" id="tabProgress">
+      <div id="progressContent"></div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="tabSettings">
+      <div id="settingsContent"></div>
+    </div>
+  </div>
+
+  <nav id="bottomNav">
+    <button class="active" data-tab="Learn">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Learn</span>
+      <span class="badge" id="navBadge" style="display:none">0</span>
+    </button>
+    <button data-tab="Quiz">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Quiz</span>
+    </button>
+    <button data-tab="Progress">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Progress</span>
+    </button>
+    <button data-tab="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ===== WORD BANK =====
+const CATEGORIES = [
+  "Common Verb Replacements",
+  "Adjective Upgrades",
+  "Phrasal Verb Replacements",
+  "Conversational Upgrades",
+  "Workplace/Business"
+];
+
+const WORD_BANK = [
+  // Common Verb Replacements
+  {id:1,common:"in a hurry",professional:"haste",definition:"Speed in doing something; urgency",example:"We completed the report with great haste.",difficulty:1,category:"Common Verb Replacements"},
+  {id:2,common:"a lot (of)",professional:"abundant",definition:"Existing in large quantities; plentiful",example:"The region has abundant natural resources.",difficulty:1,category:"Common Verb Replacements"},
+  {id:3,common:"a lot of",professional:"multitude",definition:"A large number of people or things",example:"A multitude of factors contributed to the success.",difficulty:2,category:"Common Verb Replacements"},
+  {id:4,common:"help",professional:"assist",definition:"To give support or aid",example:"Please assist the team with the project setup.",difficulty:1,category:"Common Verb Replacements"},
+  {id:5,common:"help",professional:"facilitate",definition:"To make an action or process easier",example:"The software facilitates seamless collaboration.",difficulty:2,category:"Common Verb Replacements"},
+  {id:6,common:"show",professional:"demonstrate",definition:"To show clearly and deliberately",example:"The data demonstrates a clear upward trend.",difficulty:1,category:"Common Verb Replacements"},
+  {id:7,common:"show",professional:"illustrate",definition:"To explain or clarify with examples",example:"Let me illustrate the concept with a case study.",difficulty:2,category:"Common Verb Replacements"},
+  {id:8,common:"use",professional:"utilize",definition:"To make practical and effective use of",example:"We should utilize available resources efficiently.",difficulty:1,category:"Common Verb Replacements"},
+  {id:9,common:"use",professional:"employ",definition:"To make use of a method or tool",example:"The study employs a mixed-methods approach.",difficulty:2,category:"Common Verb Replacements"},
+  {id:10,common:"make",professional:"create",definition:"To bring something into existence",example:"We need to create a comprehensive strategy.",difficulty:1,category:"Common Verb Replacements"},
+  {id:11,common:"make",professional:"generate",definition:"To produce or cause something",example:"The campaign generated significant interest.",difficulty:1,category:"Common Verb Replacements"},
+  {id:12,common:"get",professional:"obtain",definition:"To gain possession of something",example:"We obtained approval from the board.",difficulty:1,category:"Common Verb Replacements"},
+  {id:13,common:"get",professional:"acquire",definition:"To buy or obtain an asset",example:"The company acquired three new patents.",difficulty:2,category:"Common Verb Replacements"},
+  {id:14,common:"tell",professional:"inform",definition:"To give facts or information",example:"Please inform the team about the policy change.",difficulty:1,category:"Common Verb Replacements"},
+  {id:15,common:"tell",professional:"notify",definition:"To formally inform someone",example:"We will notify all employees by email.",difficulty:1,category:"Common Verb Replacements"},
+  {id:16,common:"start",professional:"commence",definition:"To begin or start",example:"The project will commence next quarter.",difficulty:2,category:"Common Verb Replacements"},
+  {id:17,common:"start",professional:"initiate",definition:"To cause a process to begin",example:"We initiated a review of the procedures.",difficulty:2,category:"Common Verb Replacements"},
+  {id:18,common:"end",professional:"terminate",definition:"To bring to an end",example:"The agreement was terminated effective immediately.",difficulty:2,category:"Common Verb Replacements"},
+  {id:19,common:"end",professional:"conclude",definition:"To bring to a close",example:"We concluded the meeting with action items.",difficulty:1,category:"Common Verb Replacements"},
+  {id:20,common:"ask",professional:"inquire",definition:"To ask for information",example:"She inquired about the available positions.",difficulty:1,category:"Common Verb Replacements"},
+  {id:21,common:"ask",professional:"request",definition:"To politely or formally ask for something",example:"We request your presence at the hearing.",difficulty:1,category:"Common Verb Replacements"},
+  {id:22,common:"need",professional:"require",definition:"To need something essential",example:"This position requires five years of experience.",difficulty:1,category:"Common Verb Replacements"},
+  {id:23,common:"need",professional:"necessitate",definition:"To make something necessary",example:"The expansion necessitates additional staffing.",difficulty:3,category:"Common Verb Replacements"},
+  {id:24,common:"think",professional:"believe",definition:"To hold an opinion or conviction",example:"We believe this approach yields the best results.",difficulty:1,category:"Common Verb Replacements"},
+  {id:25,common:"think",professional:"consider",definition:"To think about carefully",example:"Please consider all options before deciding.",difficulty:1,category:"Common Verb Replacements"},
+  {id:26,common:"look (at)",professional:"examine",definition:"To inspect or scrutinize closely",example:"We need to examine the financial statements.",difficulty:1,category:"Common Verb Replacements"},
+  {id:27,common:"look (at)",professional:"inspect",definition:"To look at something closely",example:"The auditor will inspect the records.",difficulty:2,category:"Common Verb Replacements"},
+  {id:28,common:"find",professional:"discover",definition:"To find unexpectedly or for the first time",example:"Researchers discovered a new treatment method.",difficulty:2,category:"Common Verb Replacements"},
+  {id:29,common:"find",professional:"locate",definition:"To find the exact position of",example:"We located the source of the error.",difficulty:1,category:"Common Verb Replacements"},
+  {id:30,common:"find",professional:"identify",definition:"To establish who or what something is",example:"We identified three key areas for improvement.",difficulty:1,category:"Common Verb Replacements"},
+  {id:31,common:"give",professional:"provide",definition:"To supply or make available",example:"The report provides valuable insights.",difficulty:1,category:"Common Verb Replacements"},
+  {id:32,common:"give",professional:"furnish",definition:"To provide with necessary items",example:"Please furnish the committee with the details.",difficulty:3,category:"Common Verb Replacements"},
+  {id:33,common:"take",professional:"acquire",definition:"To come into possession of",example:"The firm acquired the competitor's assets.",difficulty:2,category:"Common Verb Replacements"},
+  {id:34,common:"take",professional:"procure",definition:"To obtain with care or effort",example:"We procured the necessary supplies for the lab.",difficulty:3,category:"Common Verb Replacements"},
+  {id:35,common:"do",professional:"perform",definition:"To carry out an action or task",example:"The team performed a thorough analysis.",difficulty:1,category:"Common Verb Replacements"},
+  {id:36,common:"do",professional:"execute",definition:"To carry out a plan or order",example:"We executed the strategy flawlessly.",difficulty:2,category:"Common Verb Replacements"},
+  {id:37,common:"try",professional:"attempt",definition:"To make an effort to achieve",example:"We will attempt to resolve the issue promptly.",difficulty:1,category:"Common Verb Replacements"},
+  {id:38,common:"try",professional:"endeavor",definition:"To try hard to achieve something",example:"We endeavor to deliver excellence in all projects.",difficulty:3,category:"Common Verb Replacements"},
+  {id:39,common:"change",professional:"modify",definition:"To make partial changes to",example:"We modified the design based on feedback.",difficulty:1,category:"Common Verb Replacements"},
+  {id:40,common:"change",professional:"alter",definition:"To change in character or composition",example:"The policy alters how we handle data.",difficulty:2,category:"Common Verb Replacements"},
+
+  // Adjective Upgrades
+  {id:41,common:"big",professional:"substantial",definition:"Of considerable size or value",example:"They made a substantial investment in R&D.",difficulty:1,category:"Adjective Upgrades"},
+  {id:42,common:"big",professional:"significant",definition:"Sufficiently great or important",example:"There was a significant increase in revenue.",difficulty:1,category:"Adjective Upgrades"},
+  {id:43,common:"small",professional:"minimal",definition:"Very small in amount or degree",example:"The changes had minimal impact on operations.",difficulty:1,category:"Adjective Upgrades"},
+  {id:44,common:"small",professional:"minor",definition:"Lesser in importance or size",example:"We encountered only minor issues during deployment.",difficulty:1,category:"Adjective Upgrades"},
+  {id:45,common:"good",professional:"excellent",definition:"Extremely good; outstanding",example:"The team delivered excellent results this quarter.",difficulty:1,category:"Adjective Upgrades"},
+  {id:46,common:"good",professional:"outstanding",definition:"Exceptionally good; prominent",example:"Her outstanding leadership drove the project forward.",difficulty:1,category:"Adjective Upgrades"},
+  {id:47,common:"bad",professional:"poor",definition:"Below an acceptable standard",example:"Poor planning led to the delay.",difficulty:1,category:"Adjective Upgrades"},
+  {id:48,common:"bad",professional:"deficient",definition:"Not having enough of something essential",example:"The proposal was deficient in several key areas.",difficulty:2,category:"Adjective Upgrades"},
+  {id:49,common:"new",professional:"novel",definition:"New and original; not seen before",example:"They proposed a novel approach to the problem.",difficulty:2,category:"Adjective Upgrades"},
+  {id:50,common:"new",professional:"innovative",definition:"Featuring new methods or ideas",example:"We need innovative solutions to stay competitive.",difficulty:1,category:"Adjective Upgrades"},
+  {id:51,common:"old",professional:"outdated",definition:"No longer current or useful",example:"The system relies on outdated technology.",difficulty:1,category:"Adjective Upgrades"},
+  {id:52,common:"old",professional:"obsolete",definition:"No longer produced or used",example:"The equipment became obsolete within five years.",difficulty:2,category:"Adjective Upgrades"},
+  {id:53,common:"easy",professional:"straightforward",definition:"Simple and easy to understand",example:"The installation process is straightforward.",difficulty:1,category:"Adjective Upgrades"},
+  {id:54,common:"easy",professional:"simple",definition:"Easily understood; not complex",example:"The solution is simple yet effective.",difficulty:1,category:"Adjective Upgrades"},
+  {id:55,common:"hard",professional:"challenging",definition:"Testing one's abilities; demanding",example:"The project was challenging but rewarding.",difficulty:1,category:"Adjective Upgrades"},
+  {id:56,common:"hard",professional:"demanding",definition:"Requiring much skill or effort",example:"The role is demanding but offers growth opportunities.",difficulty:1,category:"Adjective Upgrades"},
+  {id:57,common:"fast",professional:"rapid",definition:"Happening in a short time",example:"We saw rapid improvement after the changes.",difficulty:1,category:"Adjective Upgrades"},
+  {id:58,common:"fast",professional:"swift",definition:"Happening quickly or promptly",example:"They took swift action to address the complaint.",difficulty:1,category:"Adjective Upgrades"},
+  {id:59,common:"slow",professional:"gradual",definition:"Taking place in small stages over time",example:"We observed a gradual increase in sales.",difficulty:1,category:"Adjective Upgrades"},
+  {id:60,common:"slow",professional:"leisurely",definition:"Done without hurry; relaxed",example:"We proceeded at a leisurely but steady pace.",difficulty:2,category:"Adjective Upgrades"},
+  {id:61,common:"first",professional:"primary",definition:"First in order or importance",example:"Our primary goal is customer satisfaction.",difficulty:1,category:"Adjective Upgrades"},
+  {id:62,common:"first",professional:"initial",definition:"Existing at the beginning",example:"The initial results were promising.",difficulty:1,category:"Adjective Upgrades"},
+  {id:63,common:"last",professional:"final",definition:"Coming at the end; conclusive",example:"The final version was approved by the committee.",difficulty:1,category:"Adjective Upgrades"},
+  {id:64,common:"last",professional:"ultimate",definition:"Being the best or most extreme",example:"Our ultimate objective is market leadership.",difficulty:2,category:"Adjective Upgrades"},
+  {id:65,common:"important",professional:"crucial",definition:"Decisive or critical in importance",example:"Accurate data is crucial for decision-making.",difficulty:1,category:"Adjective Upgrades"},
+  {id:66,common:"important",professional:"vital",definition:"Absolutely necessary or essential",example:"Communication is vital to team success.",difficulty:1,category:"Adjective Upgrades"},
+  {id:67,common:"important",professional:"essential",definition:"Fundamentally necessary",example:"It is essential to meet the compliance standards.",difficulty:1,category:"Adjective Upgrades"},
+  {id:68,common:"also",professional:"additionally",definition:"As an extra factor or circumstance",example:"Additionally, we recommend updating the software.",difficulty:2,category:"Adjective Upgrades"},
+  {id:69,common:"also",professional:"moreover",definition:"Further; besides what has been said",example:"The cost is low; moreover, the quality is excellent.",difficulty:2,category:"Adjective Upgrades"},
+  {id:70,common:"very",professional:"extremely",definition:"To a very great degree",example:"The process was extremely efficient.",difficulty:1,category:"Adjective Upgrades"},
+  {id:71,common:"very",professional:"remarkably",definition:"In a way that is worthy of attention",example:"The team performed remarkably well under pressure.",difficulty:2,category:"Adjective Upgrades"},
+  {id:72,common:"really",professional:"genuinely",definition:"Truly; in a sincere manner",example:"We are genuinely committed to sustainability.",difficulty:2,category:"Adjective Upgrades"},
+  {id:73,common:"really",professional:"truly",definition:"In a truthful or accurate way",example:"This is a truly innovative solution.",difficulty:1,category:"Adjective Upgrades"},
+
+  // Phrasal Verb Replacements
+  {id:74,common:"look into",professional:"investigate",definition:"To examine or study closely",example:"The committee will investigate the matter thoroughly.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:75,common:"come up with",professional:"devise",definition:"To plan or invent something",example:"We need to devise a contingency plan.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:76,common:"put together",professional:"assemble",definition:"To gather or construct from parts",example:"The team assembled a comprehensive proposal.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:77,common:"set up",professional:"establish",definition:"To set up on a firm foundation",example:"We established a new branch in Singapore.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:78,common:"find out",professional:"ascertain",definition:"To find out with certainty",example:"We need to ascertain the cause of the malfunction.",difficulty:3,category:"Phrasal Verb Replacements"},
+  {id:79,common:"find out",professional:"determine",definition:"To discover or decide after investigation",example:"The audit will determine the extent of the loss.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:80,common:"go through",professional:"review",definition:"To assess or examine again",example:"Please review the contract before signing.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:81,common:"go through",professional:"examine",definition:"To inspect in detail",example:"We examined each claim for accuracy.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:82,common:"carry out",professional:"execute",definition:"To put into effect; perform",example:"The team executed the plan without errors.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:83,common:"carry out",professional:"implement",definition:"To put a decision or plan into effect",example:"We will implement the changes next month.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:84,common:"deal with",professional:"handle",definition:"To manage or cope with",example:"She handles all client escalations professionally.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:85,common:"deal with",professional:"manage",definition:"To be in charge of; to cope with",example:"We need to manage the transition carefully.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:86,common:"take care of",professional:"resolve",definition:"To find a solution to a problem",example:"The IT team resolved the network issue quickly.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:87,common:"look for",professional:"seek",definition:"To attempt to find something",example:"We are seeking qualified candidates for the position.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:88,common:"wait for",professional:"await",definition:"To wait for something expected",example:"We await the committee's decision.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:89,common:"ask for",professional:"request",definition:"To express a desire for something",example:"We formally request an extension on the deadline.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:90,common:"bring up",professional:"raise",definition:"To mention or introduce a topic",example:"Please raise your concerns during the meeting.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:91,common:"bring up",professional:"broach",definition:"To introduce a sensitive subject",example:"He broached the topic of restructuring.",difficulty:3,category:"Phrasal Verb Replacements"},
+  {id:92,common:"point out",professional:"indicate",definition:"To show or suggest something",example:"The report indicates a need for process improvement.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:93,common:"figure out",professional:"determine",definition:"To establish something definitely",example:"We need to determine the root cause.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:94,common:"figure out",professional:"deduce",definition:"To arrive at a conclusion by reasoning",example:"From the data, we deduced the system failed at 3 PM.",difficulty:3,category:"Phrasal Verb Replacements"},
+  {id:95,common:"work on",professional:"develop",definition:"To grow or improve over time",example:"We are developing a new training program.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:96,common:"work on",professional:"refine",definition:"To improve by making small changes",example:"We refined the algorithm for better accuracy.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:97,common:"show up",professional:"appear",definition:"To come into sight or become visible",example:"All board members appeared for the meeting.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:98,common:"show up",professional:"arrive",definition:"To reach a destination",example:"The shipment arrived ahead of schedule.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:99,common:"run out of",professional:"deplete",definition:"To reduce the amount or supply of",example:"We depleted our inventory during the holiday rush.",difficulty:3,category:"Phrasal Verb Replacements"},
+  {id:100,common:"put up with",professional:"tolerate",definition:"To allow something without interference",example:"We cannot tolerate such behavior in the workplace.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:101,common:"put up with",professional:"endure",definition:"To suffer something difficult patiently",example:"The team endured long hours to meet the deadline.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:102,common:"look forward to",professional:"anticipate",definition:"To expect or look ahead to",example:"We anticipate a positive response from the client.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:103,common:"get along with",professional:"collaborate",definition:"To work jointly on an activity",example:"The departments collaborated on the product launch.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:104,common:"hand in",professional:"submit",definition:"To present for consideration or approval",example:"Please submit your report by Friday.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:105,common:"turn down",professional:"decline",definition:"To politely refuse an offer",example:"We regret to decline the invitation.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:106,common:"turn down",professional:"reject",definition:"To refuse to accept something",example:"The board rejected the initial proposal.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:107,common:"back up",professional:"support",definition:"To give approval or assistance to",example:"The data supports our conclusion.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:108,common:"back up",professional:"corroborate",definition:"To confirm with evidence",example:"Witnesses corroborated the findings.",difficulty:3,category:"Phrasal Verb Replacements"},
+  {id:109,common:"break down",professional:"analyze",definition:"To examine in detail",example:"Let us analyze the data more closely.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:110,common:"bring about",professional:"generate",definition:"To cause something to happen",example:"The new policy generated significant cost savings.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:111,common:"give up",professional:"surrender",definition:"To cease resistance or effort",example:"We will not surrender our market position.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:112,common:"give up",professional:"relinquish",definition:"To voluntarily give up a position or right",example:"He relinquished his role as project lead.",difficulty:3,category:"Phrasal Verb Replacements"},
+  {id:113,common:"carry on",professional:"continue",definition:"To persist in an activity",example:"We will continue despite the challenges.",difficulty:1,category:"Phrasal Verb Replacements"},
+  {id:114,common:"carry on",professional:"persist",definition:"To continue firmly in an opinion or course",example:"The symptoms persisted for several days.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:115,common:"hurry up",professional:"hasten",definition:"To cause something to happen sooner",example:"We must hasten the implementation timeline.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:116,common:"hurry up",professional:"expedite",definition:"To make a process happen faster",example:"Please expedite the shipping for this order.",difficulty:2,category:"Phrasal Verb Replacements"},
+  {id:117,common:"slow down",professional:"decelerate",definition:"To reduce speed or pace",example:"Economic growth began to decelerate in Q3.",difficulty:3,category:"Phrasal Verb Replacements"},
+
+  // Conversational Upgrades
+  {id:118,common:"sorry",professional:"apologies",definition:"An expression of regret",example:"Please accept my apologies for the oversight.",difficulty:1,category:"Conversational Upgrades"},
+  {id:119,common:"sorry",professional:"regrettably",definition:"In a manner expressing regret",example:"Regrettably, we cannot accommodate the request.",difficulty:2,category:"Conversational Upgrades"},
+  {id:120,common:"thanks",professional:"gratitude",definition:"The quality of being thankful",example:"We express our gratitude for your continued support.",difficulty:1,category:"Conversational Upgrades"},
+  {id:121,common:"thanks",professional:"appreciation",definition:"Recognition of the value of something",example:"We wish to show our appreciation for your efforts.",difficulty:1,category:"Conversational Upgrades"},
+  {id:122,common:"please",professional:"kindly",definition:"In a polite or considerate manner",example:"Kindly submit the documents by end of day.",difficulty:1,category:"Conversational Upgrades"},
+  {id:123,common:"hi",professional:"greetings",definition:"A polite word of welcome",example:"Greetings, and thank you for joining us today.",difficulty:1,category:"Conversational Upgrades"},
+  {id:124,common:"bye",professional:"farewell",definition:"An expression of good wishes on parting",example:"We bid you farewell and wish you success.",difficulty:1,category:"Conversational Upgrades"},
+  {id:125,common:"yes",professional:"certainly",definition:"Without doubt; definitely",example:"Certainly, we can arrange a meeting next week.",difficulty:1,category:"Conversational Upgrades"},
+  {id:126,common:"yes",professional:"absolutely",definition:"Without any doubt; completely",example:"Absolutely, I will ensure it is prioritized.",difficulty:1,category:"Conversational Upgrades"},
+  {id:127,common:"yes",professional:"indeed",definition:"Used to confirm a statement",example:"Indeed, the results speak for themselves.",difficulty:1,category:"Conversational Upgrades"},
+  {id:128,common:"no",professional:"unfortunately not",definition:"A polite way of expressing denial",example:"Unfortunately not, the application has closed.",difficulty:2,category:"Conversational Upgrades"},
+  {id:129,common:"ok",professional:"acceptable",definition:"Satisfactory; adequate",example:"The revised timeline is acceptable to all parties.",difficulty:1,category:"Conversational Upgrades"},
+  {id:130,common:"ok",professional:"satisfactory",definition:"Fulfilling expectations or needs",example:"The quality of the work was satisfactory.",difficulty:1,category:"Conversational Upgrades"},
+  {id:131,common:"a lot of",professional:"numerous",definition:"Many; existing in large numbers",example:"Numerous studies support this conclusion.",difficulty:1,category:"Conversational Upgrades"},
+  {id:132,common:"thing",professional:"element",definition:"A component or part of a whole",example:"Every element of the plan was considered.",difficulty:2,category:"Conversational Upgrades"},
+  {id:133,common:"thing",professional:"item",definition:"An individual article or unit",example:"Each item on the agenda was addressed.",difficulty:1,category:"Conversational Upgrades"},
+  {id:134,common:"thing",professional:"aspect",definition:"A particular part or feature",example:"We examined every aspect of the proposal.",difficulty:1,category:"Conversational Upgrades"},
+  {id:135,common:"stuff",professional:"materials",definition:"The things used in an activity",example:"All training materials are available online.",difficulty:1,category:"Conversational Upgrades"},
+  {id:136,common:"stuff",professional:"items",definition:"Individual objects or articles",example:"Please remove all personal items from the desk.",difficulty:1,category:"Conversational Upgrades"},
+  {id:137,common:"big picture",professional:"overarching perspective",definition:"A comprehensive view of a situation",example:"We need to consider the overarching perspective.",difficulty:3,category:"Conversational Upgrades"},
+  {id:138,common:"talk about",professional:"discuss",definition:"To talk about in detail",example:"We need to discuss the budget allocation.",difficulty:1,category:"Conversational Upgrades"},
+  {id:139,common:"talk about",professional:"deliberate",definition:"To discuss carefully before deciding",example:"The board deliberated the merger for several hours.",difficulty:3,category:"Conversational Upgrades"},
+  {id:140,common:"think about",professional:"consider",definition:"To contemplate or reflect upon",example:"We are considering all available options.",difficulty:1,category:"Conversational Upgrades"},
+  {id:141,common:"think about",professional:"contemplate",definition:"To think about something deeply",example:"We are contemplating a restructuring of the department.",difficulty:2,category:"Conversational Upgrades"},
+  {id:142,common:"about (roughly)",professional:"approximately",definition:"Roughly; around",example:"The project will take approximately six weeks.",difficulty:1,category:"Conversational Upgrades"},
+  {id:143,common:"about (regarding)",professional:"concerning",definition:"Regarding the subject of",example:"We have questions concerning the new policy.",difficulty:2,category:"Conversational Upgrades"},
+  {id:144,common:"but",professional:"however",definition:"Used to introduce a contrasting point",example:"The cost is high; however, the benefits outweigh it.",difficulty:1,category:"Conversational Upgrades"},
+  {id:145,common:"but",professional:"nevertheless",definition:"In spite of that; nonetheless",example:"The risks are significant; nevertheless, we proceed.",difficulty:2,category:"Conversational Upgrades"},
+  {id:146,common:"so",professional:"therefore",definition:"For that reason; consequently",example:"The data is conclusive; therefore, we must act.",difficulty:1,category:"Conversational Upgrades"},
+  {id:147,common:"so",professional:"thus",definition:"As a result of this",example:"The system failed; thus, we lost all unsaved data.",difficulty:2,category:"Conversational Upgrades"},
+  {id:148,common:"then",professional:"subsequently",definition:"After a particular time; later",example:"The proposal was approved and subsequently implemented.",difficulty:2,category:"Conversational Upgrades"},
+  {id:149,common:"then",professional:"afterwards",definition:"At a later time; subsequently",example:"We completed the audit and afterwards filed the report.",difficulty:1,category:"Conversational Upgrades"},
+  {id:150,common:"because",professional:"due to",definition:"Owing to; as a result of",example:"The delay was due to unforeseen circumstances.",difficulty:1,category:"Conversational Upgrades"},
+  {id:151,common:"because",professional:"owing to",definition:"As a result of; because of",example:"The event was cancelled owing to low registration.",difficulty:2,category:"Conversational Upgrades"},
+  {id:152,common:"maybe",professional:"perhaps",definition:"Used to express possibility",example:"Perhaps we should revisit the timeline.",difficulty:1,category:"Conversational Upgrades"},
+  {id:153,common:"maybe",professional:"possibly",definition:"Perhaps; maybe",example:"We could possibly complete it ahead of schedule.",difficulty:1,category:"Conversational Upgrades"},
+  {id:154,common:"a lot (amount)",professional:"considerably",definition:"To a great extent; much",example:"The new process improved efficiency considerably.",difficulty:2,category:"Conversational Upgrades"},
+  {id:155,common:"get",professional:"secured",definition:"To obtain with effort",example:"We secured funding for the research project.",difficulty:1,category:"Conversational Upgrades"},
+
+  // Workplace/Business
+  {id:156,common:"deadline",professional:"due date",definition:"The date by which something must be done",example:"The due date for submissions is March 15th.",difficulty:1,category:"Workplace/Business"},
+  {id:157,common:"deadline",professional:"timeline",definition:"A schedule of events or activities",example:"We established a timeline for the project milestones.",difficulty:1,category:"Workplace/Business"},
+  {id:158,common:"meeting",professional:"gathering",definition:"An assembly of people for discussion",example:"The quarterly gathering will be held virtually.",difficulty:1,category:"Workplace/Business"},
+  {id:159,common:"meeting",professional:"discussion",definition:"A conversation about a specific topic",example:"We had a productive discussion about the strategy.",difficulty:1,category:"Workplace/Business"},
+  {id:160,common:"team",professional:"group",definition:"A number of people working together",example:"The working group completed the feasibility study.",difficulty:1,category:"Workplace/Business"},
+  {id:161,common:"team",professional:"cohort",definition:"A group with a shared characteristic",example:"The cohort of new employees starts next month.",difficulty:2,category:"Workplace/Business"},
+  {id:162,common:"boss",professional:"supervisor",definition:"A person who oversees work",example:"The supervisor approved the overtime request.",difficulty:1,category:"Workplace/Business"},
+  {id:163,common:"boss",professional:"manager",definition:"A person responsible for directing a team",example:"The manager will review your performance quarterly.",difficulty:1,category:"Workplace/Business"},
+  {id:164,common:"money",professional:"funds",definition:"Financial resources",example:"The funds have been allocated for development.",difficulty:1,category:"Workplace/Business"},
+  {id:165,common:"money",professional:"capital",definition:"Wealth in the form of financial assets",example:"We need additional capital to expand operations.",difficulty:2,category:"Workplace/Business"},
+  {id:166,common:"job",professional:"position",definition:"A role within an organization",example:"She accepted a senior position at the firm.",difficulty:1,category:"Workplace/Business"},
+  {id:167,common:"job",professional:"role",definition:"A function or part performed",example:"His role involves overseeing global operations.",difficulty:1,category:"Workplace/Business"},
+  {id:168,common:"work",professional:"tasks",definition:"Pieces of work to be done",example:"The tasks were distributed among team members.",difficulty:1,category:"Workplace/Business"},
+  {id:169,common:"work",professional:"responsibilities",definition:"Duties or tasks one is required to handle",example:"Her responsibilities include client management.",difficulty:1,category:"Workplace/Business"},
+  {id:170,common:"plan",professional:"strategy",definition:"A plan of action to achieve a goal",example:"The strategy focuses on market expansion.",difficulty:1,category:"Workplace/Business"},
+  {id:171,common:"plan",professional:"framework",definition:"A basic structure underlying a system",example:"We developed a framework for evaluating performance.",difficulty:2,category:"Workplace/Business"},
+  {id:172,common:"idea",professional:"concept",definition:"An abstract idea or notion",example:"The concept was well-received by stakeholders.",difficulty:1,category:"Workplace/Business"},
+  {id:173,common:"idea",professional:"proposition",definition:"A proposed plan or scheme",example:"The value proposition was compelling to investors.",difficulty:2,category:"Workplace/Business"},
+  {id:174,common:"goal",professional:"objective",definition:"A target to aim for",example:"Our primary objective is to reduce churn by 20%.",difficulty:1,category:"Workplace/Business"},
+  {id:175,common:"goal",professional:"target",definition:"A goal or objective to achieve",example:"We met our quarterly sales target.",difficulty:1,category:"Workplace/Business"},
+  {id:176,common:"done",professional:"completed",definition:"Finished; having reached completion",example:"The construction was completed ahead of schedule.",difficulty:1,category:"Workplace/Business"},
+  {id:177,common:"done",professional:"finalized",definition:"Completed and made final",example:"The contract was finalized and signed yesterday.",difficulty:1,category:"Workplace/Business"},
+  {id:178,common:"start",professional:"commencement",definition:"The beginning of something",example:"The commencement of the project is set for January.",difficulty:2,category:"Workplace/Business"},
+  {id:179,common:"end",professional:"conclusion",definition:"The end or finish of something",example:"We reached a successful conclusion to the negotiation.",difficulty:1,category:"Workplace/Business"},
+  {id:180,common:"problem",professional:"issue",definition:"A matter of concern or difficulty",example:"We need to address the performance issue promptly.",difficulty:1,category:"Workplace/Business"},
+  {id:181,common:"problem",professional:"challenge",definition:"A difficult task or problem",example:"The main challenge is securing sufficient funding.",difficulty:1,category:"Workplace/Business"},
+  {id:182,common:"answer",professional:"response",definition:"A reply or reaction",example:"We are awaiting a response from the client.",difficulty:1,category:"Workplace/Business"},
+  {id:183,common:"answer",professional:"resolution",definition:"A firm decision or solution",example:"We reached a resolution that satisfied both parties.",difficulty:2,category:"Workplace/Business"},
+  {id:184,common:"way",professional:"method",definition:"A systematic way of doing something",example:"This method ensures consistent quality control.",difficulty:1,category:"Workplace/Business"},
+  {id:185,common:"way",professional:"approach",definition:"A way of dealing with something",example:"We adopted a data-driven approach to decision-making.",difficulty:1,category:"Workplace/Business"},
+  {id:186,common:"part",professional:"component",definition:"A constituent part or element",example:"Each component of the system was tested individually.",difficulty:2,category:"Workplace/Business"},
+  {id:187,common:"part",professional:"segment",definition:"Each of the parts into which something is divided",example:"We captured the largest market segment.",difficulty:2,category:"Workplace/Business"},
+  {id:188,common:"need",professional:"requirement",definition:"Something that is needed or demanded",example:"The job requirements include fluency in Spanish.",difficulty:1,category:"Workplace/Business"},
+  {id:189,common:"need",professional:"necessity",definition:"Something that is essential or required",example:"Reliable internet is a necessity for remote work.",difficulty:2,category:"Workplace/Business"},
+  {id:190,common:"help",professional:"assistance",definition:"The act of helping or supporting",example:"We offer technical assistance to all customers.",difficulty:1,category:"Workplace/Business"},
+  {id:191,common:"help",professional:"support",definition:"To give assistance or backing",example:"Our support team is available 24 hours a day.",difficulty:1,category:"Workplace/Business"},
+  {id:192,common:"a lot (substantially)",professional:"substantially",definition:"To a great or significant extent",example:"The new policy improved productivity substantially.",difficulty:2,category:"Conversational Upgrades"},
+];
+
+// ===== SM-2 ALGORITHM =====
+function sm2Calculate(quality, prevEaseFactor, prevInterval, prevRepetition) {
+  let ease = prevEaseFactor || 2.5;
+  let interval = prevInterval || 0;
+  let rep = prevRepetition || 0;
+
+  if (quality >= 3) {
+    if (rep === 0) interval = 1;
+    else if (rep === 1) interval = 6;
+    else interval = Math.round(prevInterval * ease);
+    rep += 1;
+  } else {
+    rep = 0;
+    interval = 1;
+  }
+
+  ease = ease + (0.1 - (3 - quality) * (0.08 + (3 - quality) * 0.02));
+  if (ease < 1.3) ease = 1.3;
+
+  return { easeFactor: ease, interval, repetition: rep };
+}
+
+function daysBetween(d1, d2) {
+  const a = new Date(d1);
+  const b = new Date(d2);
+  a.setHours(0,0,0,0);
+  b.setHours(0,0,0,0);
+  return Math.round((a - b) / 86400000);
+}
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function isDue(wordData) {
+  if (!wordData || !wordData.nextReview) return true;
+  return todayStr() >= wordData.nextReview;
+}
+
+function isMastered(wordData) {
+  return wordData && wordData.repetition >= 5 && wordData.easeFactor >= 2.5;
+}
+
+// ===== STORAGE =====
+const STORAGE_KEY = 'lexipro_data';
+const STREAK_KEY = 'lexipro_streak';
+
+function getDefaultProgress() {
+  return {};
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      return data;
+    }
+  } catch(e) {}
+  return getDefaultProgress();
+}
+
+function saveProgress(progress) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch(e) {}
+}
+
+function getWordProgress(progress, wordId) {
+  return progress[wordId] || null;
+}
+
+function updateWordProgress(progress, wordId, quality) {
+  const prev = progress[wordId] || {
+    easeFactor: 2.5,
+    interval: 0,
+    repetition: 0,
+    nextReview: todayStr(),
+    lastReview: null,
+    correctCount: 0,
+    incorrectCount: 0
+  };
+
+  const result = sm2Calculate(quality, prev.easeFactor, prev.interval, prev.repetition);
+
+  const nextDate = new Date();
+  nextDate.setDate(nextDate.getDate() + result.interval);
+  const nextReview = nextDate.toISOString().split('T')[0];
+
+  progress[wordId] = {
+    easeFactor: result.easeFactor,
+    interval: result.interval,
+    repetition: result.repetition,
+    nextReview: nextReview,
+    lastReview: todayStr(),
+    correctCount: (prev.correctCount || 0) + (quality >= 3 ? 1 : 0),
+    incorrectCount: (prev.incorrectCount || 0) + (quality < 3 ? 1 : 0)
+  };
+
+  saveProgress(progress);
+  return progress[wordId];
+}
+
+function getStreakData() {
+  try {
+    const raw = localStorage.getItem(STREAK_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { days: {}, currentStreak: 0, longestStreak: 0 };
+}
+
+function saveStreakData(data) {
+  try {
+    localStorage.setItem(STREAK_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function recordActivity() {
+  const today = todayStr();
+  const data = getStreakData();
+  if (!data.days) data.days = {};
+  if (!data.days[today]) {
+    data.days[today] = (data.days[today] || 0) + 1;
+  }
+  // Recalculate streak
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const key = d.toISOString().split('T')[0];
+    if (data.days[key]) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  data.currentStreak = streak;
+  if (streak > (data.longestStreak || 0)) data.longestStreak = streak;
+  saveStreakData(data);
+  return data;
+}
+
+function getDueWords(progress) {
+  const due = [];
+  for (const word of WORD_BANK) {
+    const wp = getWordProgress(progress, word.id);
+    if (isDue(wp)) {
+      due.push(word);
+    }
+  }
+  return due;
+}
+
+function getRandomWords(count, excludeIds = []) {
+  const available = WORD_BANK.filter(w => !excludeIds.includes(w.id));
+  const shuffled = [...available].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+function getCategoryWords(category) {
+  if (category === 'all') return WORD_BANK;
+  return WORD_BANK.filter(w => w.category === category);
+}
+
+// ===== APP STATE =====
+let state = {
+  progress: loadProgress(),
+  streakData: getStreakData(),
+  currentTab: 'Learn',
+  wordList: [...WORD_BANK],
+  currentWordIndex: 0,
+  dueWords: [],
+  isFlipped: false,
+  quizState: null,
+  darkMode: localStorage.getItem('lexipro_dark') === 'true'
+};
+
+// ===== DOM REFS =====
+const $ = (id) => document.getElementById(id);
+const mainContent = $('mainContent');
+
+// ===== TOAST =====
+let toastTimeout;
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== DARK MODE =====
+function applyDarkMode(enabled) {
+  document.body.classList.toggle('dark', enabled);
+  localStorage.setItem('lexipro_dark', enabled ? 'true' : 'false');
+  state.darkMode = enabled;
+}
+
+// ===== RENDER HELPERS =====
+function difficultyBadge(diff) {
+  const labels = {1:'Easy',2:'Medium',3:'Hard'};
+  return `<span class="diff-badge diff-${diff}">${labels[diff]}</span>`;
+}
+
+function categoryBadge(cat) {
+  return `<span class="cat-badge">${cat}</span>`;
+}
+
+// ===== LEARN TAB =====
+function renderLearn() {
+  const searchTerm = ($('searchInput')?.value || '').toLowerCase();
+  const catFilter = ($('catFilter')?.value || 'all');
+
+  let words = [...WORD_BANK];
+  if (catFilter !== 'all') words = words.filter(w => w.category === catFilter);
+  if (searchTerm) {
+    words = words.filter(w =>
+      w.common.toLowerCase().includes(searchTerm) ||
+      w.professional.toLowerCase().includes(searchTerm) ||
+      w.definition.toLowerCase().includes(searchTerm)
+    );
+  }
+
+  const due = getDueWords(state.progress);
+  const mastered = WORD_BANK.filter(w => isMastered(getWordProgress(state.progress, w.id)));
+
+  $('dueNum').textContent = due.length;
+  $('totalNum').textContent = WORD_BANK.length;
+  $('masteredNum').textContent = mastered.length;
+  $('dueCount').textContent = `${due.length} due`;
+
+  // Update badge
+  const badge = $('navBadge');
+  if (due.length > 0) {
+    badge.textContent = due.length > 99 ? '99+' : due.length;
+    badge.style.display = 'flex';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  const container = $('learnContent');
+
+  if (words.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><h3>No words found</h3><p>Try a different search or category.</p></div>`;
+    return;
+  }
+
+  // Show due words first as flashcard, then show all words as list
+  if (due.length > 0 && !searchTerm && catFilter === 'all') {
+    const idx = Math.min(state.currentWordIndex, due.length - 1);
+    if (idx >= 0 && due[idx]) {
+      const word = due[idx];
+      state.isFlipped = false;
+      container.innerHTML = `
+        <div class="word-card" id="flashcard" onclick="toggleFlip()">
+          <div class="card-front">
+            <div class="common">${word.common}</div>
+            <div class="hint">Tap to reveal professional word</div>
+          </div>
+          <div class="card-back">
+            <div class="professional">${word.professional}</div>
+            <div class="definition">${word.definition}</div>
+            <div class="example">${word.example}</div>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              ${difficultyBadge(word.difficulty)}
+              ${categoryBadge(word.category)}
+            </div>
+          </div>
+        </div>
+        <div class="review-buttons" id="reviewBtns">
+          <button class="btn-hard" onclick="reviewWord(${word.id}, 1)">Hard</button>
+          <button class="btn-good" onclick="reviewWord(${word.id}, 2)">Good</button>
+          <button class="btn-easy" onclick="reviewWord(${word.id}, 3)">Easy</button>
+        </div>
+        <div style="text-align:center;margin:8px 0;font-size:13px;color:var(--text3)">
+          ${idx + 1} of ${due.length} due · <a href="#" onclick="event.preventDefault();showAllWords()" style="color:var(--primary)">Browse all words</a>
+        </div>
+      `;
+      return;
+    }
+  }
+
+  showAllWords();
+}
+
+function showAllWords() {
+  const searchTerm = ($('searchInput')?.value || '').toLowerCase();
+  const catFilter = ($('catFilter')?.value || 'all');
+  const container = $('learnContent');
+
+  let words = [...WORD_BANK];
+  if (catFilter !== 'all') words = words.filter(w => w.category === catFilter);
+  if (searchTerm) {
+    words = words.filter(w =>
+      w.common.toLowerCase().includes(searchTerm) ||
+      w.professional.toLowerCase().includes(searchTerm) ||
+      w.definition.toLowerCase().includes(searchTerm)
+    );
+  }
+
+  const due = getDueWords(state.progress);
+  const dueWordIds = new Set(due.map(w => w.id));
+
+  // Group by category
+  const grouped = {};
+  for (const w of words) {
+    if (!grouped[w.category]) grouped[w.category] = [];
+    grouped[w.category].push(w);
+  }
+
+  let html = '';
+  if (due.length > 0) {
+    html += `<div style="text-align:center;margin-bottom:12px">
+      <a href="#" onclick="event.preventDefault();backToFlashcard()" style="color:var(--primary);font-weight:600;font-size:14px">← Back to review (${due.length} due)</a>
+    </div>`;
+  }
+
+  for (const cat of Object.keys(grouped)) {
+    html += `<div style="margin-bottom:16px"><div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;padding:0 4px">${cat} (${grouped[cat].length})</div>`;
+    for (const w of grouped[cat]) {
+      const wp = getWordProgress(state.progress, w.id);
+      const mastered = isMastered(wp);
+      const reviewed = wp && wp.lastReview;
+      html += `<div class="card" style="padding:12px 16px;margin-bottom:6px;cursor:pointer" onclick="showWordDetail(${w.id})">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><span style="font-size:14px;font-weight:600;color:var(--text)">${w.common}</span> → <span style="font-size:14px;font-weight:700;color:var(--primary)">${w.professional}</span></div>
+          <div style="display:flex;gap:4px;align-items:center">
+            ${mastered ? '<span style="font-size:14px">⭐</span>' : ''}
+            ${dueWordIds.has(w.id) && !mastered ? '<span style="font-size:10px;color:var(--red);font-weight:600">DUE</span>' : ''}
+            ${difficultyBadge(w.difficulty)}
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">${w.definition}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  if (words.length === 0) {
+    html = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>No matches</h3><p>Try different search terms.</p></div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function toggleFlip() {
+  const card = document.getElementById('flashcard');
+  if (card) {
+    card.classList.toggle('flipped');
+  }
+}
+
+function backToFlashcard() {
+  $('searchInput').value = '';
+  $('catFilter').value = 'all';
+  state.currentWordIndex = 0;
+  renderLearn();
+}
+
+function reviewWord(wordId, quality) {
+  updateWordProgress(state.progress, wordId, quality);
+  recordActivity();
+  state.currentWordIndex++;
+  // Check if there are more due words
+  const due = getDueWords(state.progress);
+  if (state.currentWordIndex >= due.length || !due[state.currentWordIndex]) {
+    showToast('All due words reviewed! 🎉');
+    state.currentWordIndex = 0;
+  }
+  renderLearn();
+}
+
+function showWordDetail(wordId) {
+  const word = WORD_BANK.find(w => w.id === wordId);
+  if (!word) return;
+  const container = $('learnContent');
+  container.innerHTML = `
+    <div style="margin-bottom:12px"><a href="#" onclick="event.preventDefault();renderLearn()" style="color:var(--primary);font-size:14px">← Back to list</a></div>
+    <div class="word-card" style="cursor:default">
+      <div class="card-front" style="display:flex">
+        <div class="common">${word.common}</div>
+        <div class="hint">→ ${word.professional}</div>
+      </div>
+      <div class="card-back" style="display:flex">
+        <div class="professional">${word.professional}</div>
+        <div class="definition">${word.definition}</div>
+        <div class="example">${word.example}</div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          ${difficultyBadge(word.difficulty)}
+          ${categoryBadge(word.category)}
+        </div>
+      </div>
+    </div>
+    <div class="review-buttons">
+      <button class="btn-hard" onclick="reviewFromDetail(${word.id},1)">Hard</button>
+      <button class="btn-good" onclick="reviewFromDetail(${word.id},2)">Good</button>
+      <button class="btn-easy" onclick="reviewFromDetail(${word.id},3)">Easy</button>
+    </div>
+  `;
+}
+
+function reviewFromDetail(wordId, quality) {
+  updateWordProgress(state.progress, wordId, quality);
+  recordActivity();
+  showToast('Reviewed!');
+  renderLearn();
+}
+
+// ===== QUIZ TAB =====
+const QUIZ_TYPES = [
+  { id: 'mc', label: 'Multiple Choice', icon: '📝', desc: 'Pick the correct professional word from 4 options' },
+  { id: 'fill', label: 'Fill in the Blank', icon: '✏️', desc: 'Type the professional word to complete the sentence' },
+  { id: 'flip', label: 'Flip Cards', icon: '🔄', desc: 'Guess the professional word, then tap to check' }
+];
+
+function renderQuiz() {
+  const container = $('quizContent');
+
+  if (state.quizState && state.quizState.active) {
+    renderQuizQuestion();
+    return;
+  }
+
+  if (state.quizState && state.quizState.finished) {
+    renderQuizResults();
+    return;
+  }
+
+  let html = `<h2 style="font-size:18px;font-weight:700;margin-bottom:4px">Quiz Mode</h2>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:16px">Test your vocabulary knowledge</p>
+  <div class="quiz-type-selector">`;
+
+  for (const qt of QUIZ_TYPES) {
+    const sel = state.quizState && state.quizState.type === qt.id ? 'selected' : '';
+    html += `<div class="quiz-type-btn ${sel}" onclick="selectQuizType('${qt.id}')">
+      <div class="icon" style="background:var(--surface2)">${qt.icon}</div>
+      <div class="info"><h3>${qt.label}</h3><p>${qt.desc}</p></div>
+    </div>`;
+  }
+
+  const selected = state.quizState && state.quizState.type;
+  const dueWords = getDueWords(state.progress);
+  const wordCount = Math.min(dueWords.length > 5 ? dueWords.length : 10, WORD_BANK.length);
+
+  html += `</div>
+  <div style="margin-bottom:12px;padding:12px;background:var(--surface);border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;color:var(--text2)">
+    <strong>Quiz size:</strong> ${wordCount} questions from ${dueWords.length > 0 ? 'words due for review' : 'all words'}
+  </div>
+  <button class="start-quiz-btn" onclick="startQuiz()" ${!selected ? 'disabled' : ''}>
+    ${selected ? `Start ${QUIZ_TYPES.find(q=>q.id===selected).label}` : 'Select a quiz type'}
+  </button>`;
+
+  container.innerHTML = html;
+}
+
+function selectQuizType(typeId) {
+  if (!state.quizState) state.quizState = {};
+  state.quizState.type = typeId;
+  renderQuiz();
+}
+
+function startQuiz() {
+  const type = state.quizState?.type;
+  if (!type) return;
+
+  let dueWords = getDueWords(state.progress);
+  // Use due words first, fill rest with random
+  let questionWords = [];
+  if (dueWords.length >= 5) {
+    questionWords = [...dueWords];
+  } else {
+    const remaining = WORD_BANK.filter(w => !dueWords.find(d => d.id === w.id));
+    const shuffled = remaining.sort(() => Math.random() - 0.5);
+    questionWords = [...dueWords, ...shuffled];
+  }
+
+  const count = Math.min(questionWords.length, dueWords.length >= 5 ? dueWords.length : 10);
+  questionWords = questionWords.sort(() => Math.random() - 0.5).slice(0, count);
+
+  if (questionWords.length === 0) {
+    showToast('No words available for quiz');
+    return;
+  }
+
+  state.quizState = {
+    active: true,
+    finished: false,
+    type: type,
+    questions: questionWords.map(w => w.id),
+    currentIndex: 0,
+    answers: [],
+    startTime: Date.now()
+  };
+
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const qs = state.quizState;
+  if (!qs || !qs.active) return;
+
+  const idx = qs.currentIndex;
+  const wordId = qs.questions[idx];
+  const word = WORD_BANK.find(w => w.id === wordId);
+  if (!word) return;
+
+  const total = qs.questions.length;
+  const progress = Math.round((idx / total) * 100);
+  const container = $('quizContent');
+
+  if (qs.type === 'mc') {
+    renderMCQuiz(container, word, idx, total, progress);
+  } else if (qs.type === 'fill') {
+    renderFillQuiz(container, word, idx, total, progress);
+  } else if (qs.type === 'flip') {
+    renderFlipQuiz(container, word, idx, total, progress);
+  }
+}
+
+function renderMCQuiz(container, word, idx, total, progress) {
+  // Generate options
+  const correct = word.professional;
+  let options = [correct];
+  const others = WORD_BANK
+    .filter(w => w.professional !== correct && w.id !== word.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3)
+    .map(w => w.professional);
+  // Deduplicate
+  const uniqueOthers = [];
+  for (const o of others) {
+    if (!options.includes(o) && !uniqueOthers.includes(o)) uniqueOthers.push(o);
+  }
+  while (uniqueOthers.length < 3) {
+    const alt = ['accelerate', 'consolidate', 'mitigate', 'optimize', 'streamline'][uniqueOthers.length];
+    if (!options.includes(alt) && !uniqueOthers.includes(alt)) uniqueOthers.push(alt);
+  }
+  options = [...options, ...uniqueOthers.slice(0,3)].sort(() => Math.random() - 0.5);
+
+  const answered = qs.answers[idx] !== undefined;
+  const userAnswer = qs.answers[idx];
+  const isCorrect = userAnswer === correct;
+  const showFeedback = answered;
+
+  let html = `<div class="quiz-header">
+    <div class="q-title">Multiple Choice</div>
+    <div class="q-progress">${idx+1} of ${total}</div>
+  </div>
+  <div style="height:4px;background:var(--border);border-radius:2px;margin-bottom:16px;overflow:hidden">
+    <div style="height:100%;width:${progress}%;background:var(--primary);border-radius:2px;transition:width 0.3s ease"></div>
+  </div>
+  <div class="quiz-question">
+    <div class="q-prompt">What is the professional word for:</div>
+    <div class="q-common">"${word.common}"</div>
+  </div>
+  <div class="quiz-options">`;
+
+  for (const opt of options) {
+    let cls = 'quiz-option';
+    if (showFeedback) {
+      if (opt === correct) cls += ' correct';
+      else if (opt === userAnswer && userAnswer !== correct) cls += ' wrong';
+      cls += ' disabled';
+    } else if (opt === userAnswer) {
+      cls += ' selected';
+    }
+    html += `<div class="${cls}" onclick="answerMC('${opt}')" ${showFeedback ? '' : ''}>${opt}</div>`;
+  }
+
+  html += `</div>`;
+
+  if (showFeedback) {
+    const defWord = WORD_BANK.find(w => w.professional === correct);
+    html += `<div class="quiz-feedback ${isCorrect ? 'correct' : 'wrong'}">
+      ${isCorrect ? '✓ Correct!' : '✗ Not quite'}
+      <div class="fb-def">${correct}: ${defWord ? defWord.definition : ''}</div>
+    </div>`;
+    html += `<button class="quiz-next-btn" onclick="nextQuizQuestion()">${idx + 1 >= total ? 'See Results' : 'Next →'}</button>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function answerMC(opt) {
+  const qs = state.quizState;
+  const idx = qs.currentIndex;
+  const wordId = qs.questions[idx];
+  const word = WORD_BANK.find(w => w.id === wordId);
+  if (qs.answers[idx] !== undefined) return;
+
+  qs.answers[idx] = opt;
+  renderQuizQuestion();
+}
+
+function renderFillQuiz(container, word, idx, total, progress) {
+  const answered = qs => qs.answers[idx] !== undefined;
+  const userAnswer = state.quizState.answers[idx] || '';
+  const showFeedback = state.quizState.answers[idx] !== undefined;
+
+  // Build sentence with blank
+  const blankWord = word.professional;
+  let sentence = word.example;
+  let sentenceWithBlank = sentence.replace(new RegExp(blankWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '___');
+
+  let html = `<div class="quiz-header">
+    <div class="q-title">Fill in the Blank</div>
+    <div class="q-progress">${idx+1} of ${total}</div>
+  </div>
+  <div style="height:4px;background:var(--border);border-radius:2px;margin-bottom:16px;overflow:hidden">
+    <div style="height:100%;width:${progress}%;background:var(--primary);border-radius:2px;transition:width 0.3s ease"></div>
+  </div>
+  <div class="quiz-question">
+    <div class="q-prompt">Type the professional word for <strong>"${word.common}"</strong></div>
+  </div>
+  <div class="quiz-question">
+    <div class="q-sentence">${sentenceWithBlank}</div>
+  </div>
+  <div class="quiz-input-wrap">
+    <input type="text" id="fillInput" placeholder="Type your answer..." autocomplete="off" ${showFeedback ? 'disabled' : ''} value="${showFeedback ? userAnswer : ''}" onkeydown="if(event.key==='Enter')submitFill()">
+    <button onclick="submitFill()" ${showFeedback ? 'disabled' : ''}>Submit</button>
+  </div>`;
+
+  if (showFeedback) {
+    const correct = blankWord.toLowerCase();
+    const user = userAnswer.toLowerCase().trim();
+    const isCorrect = user === correct || user === correct.replace(/[^a-z]/g,'');
+    html += `<div class="quiz-feedback ${isCorrect ? 'correct' : 'wrong'}">
+      ${isCorrect ? '✓ Correct!' : '✗ Not quite'}
+      <div class="fb-def">The answer is: ${blankWord} — ${word.definition}</div>
+    </div>`;
+    html += `<button class="quiz-next-btn" onclick="nextQuizQuestion()">${idx + 1 >= total ? 'See Results' : 'Next →'}</button>`;
+  }
+
+  container.innerHTML = html;
+  if (!showFeedback) $('fillInput')?.focus();
+}
+
+function submitFill() {
+  const qs = state.quizState;
+  const idx = qs.currentIndex;
+  if (qs.answers[idx] !== undefined) return;
+  const input = $('fillInput');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  qs.answers[idx] = val;
+  renderQuizQuestion();
+}
+
+function renderFlipQuiz(container, word, idx, total, progress) {
+  const qs = state.quizState;
+  const flipped = qs._flipped || false;
+
+  let html = `<div class="quiz-header">
+    <div class="q-title">Flip Cards</div>
+    <div class="q-progress">${idx+1} of ${total}</div>
+  </div>
+  <div style="height:4px;background:var(--border);border-radius:2px;margin-bottom:16px;overflow:hidden">
+    <div style="height:100%;width:${progress}%;background:var(--primary);border-radius:2px;transition:width 0.3s ease"></div>
+  </div>
+  <div class="flip-card-area">
+    <div class="flip-card-inner ${flipped ? 'flipped' : ''}" onclick="toggleFlipQuiz()">
+      <div class="flip-card-front">
+        <div class="fc-common">${word.common}</div>
+        <div class="fc-hint">Tap to reveal</div>
+      </div>
+      <div class="flip-card-back">
+        <div class="fc-prof">${word.professional}</div>
+        <div class="fc-def">${word.definition}</div>
+        <div class="fc-example">${word.example}</div>
+      </div>
+    </div>
+  </div>`;
+
+  if (flipped) {
+    html += `<div class="flip-controls">
+      <button class="flip-rate-hard" onclick="rateFlip(1)">Hard</button>
+      <button class="flip-rate-good" onclick="rateFlip(2)">Good</button>
+      <button class="flip-rate-easy" onclick="rateFlip(3)">Easy</button>
+    </div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function toggleFlipQuiz() {
+  const qs = state.quizState;
+  if (!qs) return;
+  qs._flipped = !qs._flipped;
+  renderQuizQuestion();
+}
+
+function rateFlip(quality) {
+  const qs = state.quizState;
+  const idx = qs.currentIndex;
+  if (qs.answers[idx] !== undefined) return;
+  const wordId = qs.questions[idx];
+  updateWordProgress(state.progress, wordId, quality);
+  recordActivity();
+  qs.answers[idx] = quality;
+  qs._flipped = false;
+  nextQuizQuestion();
+}
+
+function nextQuizQuestion() {
+  const qs = state.quizState;
+  if (!qs) return;
+
+  // Record SM-2 for MC and Fill if correct (quality 3) or incorrect (quality 1)
+  const idx = qs.currentIndex;
+  const wordId = qs.questions[idx];
+  const answer = qs.answers[idx];
+  const word = WORD_BANK.find(w => w.id === wordId);
+
+  if (qs.type !== 'flip' && word && answer !== undefined) {
+    const correct = word.professional.toLowerCase();
+    const userAns = typeof answer === 'string' ? answer.toLowerCase().trim() : '';
+    const quality = (qs.type === 'mc' && answer === word.professional) || (qs.type === 'fill' && (userAns === correct || userAns === correct.replace(/[^a-z]/g,''))) ? 3 : 1;
+    // Only record if not already recorded (check if the answer is a string, meaning it's from MC or fill)
+    if (typeof answer === 'string') {
+      updateWordProgress(state.progress, wordId, quality);
+      recordActivity();
+    }
+  }
+
+  qs.currentIndex++;
+  qs._flipped = false;
+
+  if (qs.currentIndex >= qs.questions.length) {
+    qs.active = false;
+    qs.finished = true;
+    renderQuizResults();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+function renderQuizResults() {
+  const qs = state.quizState;
+  if (!qs) return;
+
+  // Calculate score
+  let correct = 0;
+  let total = qs.questions.length;
+
+  for (let i = 0; i < total; i++) {
+    const wordId = qs.questions[i];
+    const word = WORD_BANK.find(w => w.id === wordId);
+    const answer = qs.answers[i];
+    if (!word || answer === undefined) continue;
+
+    if (qs.type === 'flip') {
+      // Already rated during flip
+      if (answer >= 2) correct++;
+    } else {
+      const correctAns = word.professional.toLowerCase();
+      const userAns = typeof answer === 'string' ? answer.toLowerCase().trim() : '';
+      if ((qs.type === 'mc' && answer === word.professional) ||
+          (qs.type === 'fill' && (userAns === correctAns || userAns === correctAns.replace(/[^a-z]/g,'')))) {
+        correct++;
+      }
+    }
+  }
+
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  const time = Math.round((Date.now() - qs.startTime) / 1000);
+  const mins = Math.floor(time / 60);
+  const secs = time % 60;
+
+  const container = $('quizContent');
+  container.innerHTML = `
+    <div class="quiz-results">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">Quiz Complete!</h2>
+      <div class="score-circle" style="border-color:${pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--yellow)' : 'var(--red)'};color:${pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--yellow)' : 'var(--red)'}">${pct}%</div>
+      <div class="score-label">${pct >= 80 ? 'Excellent work! 🎉' : pct >= 60 ? 'Good job! 👍' : pct >= 40 ? 'Keep practicing! 💪' : 'Review and try again! 📚'}</div>
+      <div class="result-stat"><span>Correct</span><span>${correct}/${total}</span></div>
+      <div class="result-stat"><span>Quiz Type</span><span>${QUIZ_TYPES.find(q=>q.id===qs.type).label}</span></div>
+      <div class="result-stat"><span>Time</span><span>${mins > 0 ? mins + 'm ' : ''}${secs}s</span></div>
+      <button class="start-quiz-btn" style="margin-top:24px;background:var(--surface);color:var(--primary);border:2px solid var(--primary)" onclick="retryQuiz()">Try Again</button>
+      <button class="start-quiz-btn" onclick="exitQuiz()">Back to Quiz Menu</button>
+    </div>
+  `;
+}
+
+function retryQuiz() {
+  state.quizState = { type: state.quizState.type };
+  renderQuiz();
+}
+
+function exitQuiz() {
+  state.quizState = null;
+  renderQuiz();
+}
+
+// ===== PROGRESS TAB =====
+function renderProgress() {
+  const container = $('progressContent');
+  const streakData = getStreakData();
+  const progress = loadProgress();
+
+  const totalWords = WORD_BANK.length;
+  const reviewed = Object.keys(progress).length;
+  const mastered = WORD_BANK.filter(w => isMastered(getWordProgress(progress, w.id))).length;
+  const due = getDueWords(progress).length;
+
+  // Accuracy
+  let totalCorrect = 0, totalIncorrect = 0;
+  for (const key of Object.keys(progress)) {
+    totalCorrect += progress[key].correctCount || 0;
+    totalIncorrect += progress[key].incorrectCount || 0;
+  }
+  const totalAttempts = totalCorrect + totalIncorrect;
+  const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+  const currentStreak = streakData.currentStreak || 0;
+  const longestStreak = streakData.longestStreak || 0;
+
+  let html = `<div class="progress-header">
+    <h2>Your Progress</h2>
+    <p>Keep building your professional vocabulary</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-num">${currentStreak}</div>
+      <div class="stat-label">Day Streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-num">${mastered}</div>
+      <div class="stat-label">Mastered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-num">${accuracy}%</div>
+      <div class="stat-label">Accuracy</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📖</div>
+      <div class="stat-num">${reviewed}</div>
+      <div class="stat-label">Words Studied</div>
+    </div>
+  </div>`;
+
+  // Streak Calendar
+  html += `<div class="streak-section">
+    <h3>Activity (last 12 weeks)</h3>
+    <div class="streak-months">`;
+  const now = new Date();
+  const months = [];
+  for (let i = -2; i <= 0; i++) {
+    const m = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    months.push(m.toLocaleString('default', { month: 'short' }));
+  }
+  html += `<span class="streak-marker"></span>`;
+  for (const m of months) {
+    html += `<span class="streak-marker" style="grid-column:span 7">${m}</span>`;
+  }
+  html += `</div>
+    <div class="streak-labels">
+      ${['S','M','T','W','T','F','S'].map(d => `<span>${d}</span>`).join('')}
+    </div>
+    <div class="streak-grid">`;
+
+  // Generate last 84 days (12 weeks)
+  const days = [];
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - 83);
+  // Go back to Sunday
+  const startDay = startDate.getDay();
+  startDate.setDate(startDate.getDate() - startDay);
+  for (let i = 0; i < 84; i++) {
+    const d = new Date(startDate);
+    d.setDate(d.getDate() + i);
+    days.push(d);
+  }
+
+  const today = todayStr();
+  for (const d of days) {
+    const key = d.toISOString().split('T')[0];
+    const count = streakData.days?.[key] || 0;
+    const isToday = key === today;
+    let cls = 'streak-day';
+    if (count > 0) {
+      if (count <= 1) cls += ' active-l1';
+      else if (count <= 3) cls += ' active-l2';
+      else if (count <= 6) cls += ' active-l3';
+      else cls += ' active-l4';
+    }
+    if (isToday) cls += ' today';
+    html += `<div class="${cls}"></div>`;
+  }
+
+  html += `</div>
+    <div class="streak-info">
+      <div class="streak-count">🔥 Current: <strong>${currentStreak}</strong> days</div>
+      <div class="streak-count">🏆 Best: <strong>${longestStreak}</strong> days</div>
+    </div>
+  </div>`;
+
+  // Mastered words
+  html += `<div class="mastered-section">
+    <h3>Mastered Words (${mastered})</h3>`;
+  if (mastered > 0) {
+    const masteredWords = WORD_BANK.filter(w => isMastered(getWordProgress(progress, w.id)));
+    html += `<div class="mastered-list">`;
+    for (const w of masteredWords) {
+      html += `<span class="mastered-chip">${w.professional}</span>`;
+    }
+    html += `</div>`;
+  } else {
+    html += `<p style="font-size:13px;color:var(--text3)">Review words consistently to master them.</p>`;
+  }
+  html += `</div>`;
+
+  container.innerHTML = html;
+}
+
+// ===== SETTINGS TAB =====
+function renderSettings() {
+  const container = $('settingsContent');
+  const wordCount = WORD_BANK.length;
+  const progress = loadProgress();
+  const reviewed = Object.keys(progress).length;
+  const storageSize = new Blob([JSON.stringify(localStorage)]).size;
+
+  container.innerHTML = `
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:4px">Settings</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:20px">Customize your LexiPro experience</p>
+
+    <div class="settings-group">
+      <h3>Preferences</h3>
+      <div class="dark-mode-row">
+        <div class="si-left">
+          <div class="si-label">Dark Mode</div>
+          <div class="si-desc">Switch between light and dark theme</div>
+        </div>
+        <div class="toggle ${state.darkMode ? 'active' : ''}" onclick="toggleDarkMode()"></div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h3>Data</h3>
+      <div style="padding:12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:16px;font-size:13px;color:var(--text2)">
+        <div>Total words: <strong>${wordCount}</strong></div>
+        <div>Words studied: <strong>${reviewed}</strong></div>
+        <div>Storage used: <strong>${storageSize < 1024 ? storageSize + 'B' : (storageSize/1024).toFixed(1) + 'KB'}</strong></div>
+      </div>
+      <button class="btn-export" onclick="exportData()">📄 Export to PDF / Print</button>
+      <button class="btn-danger" onclick="resetData()">🗑️ Reset All Data</button>
+    </div>
+
+    <div class="settings-group">
+      <h3>About</h3>
+      <div style="padding:12px;background:var(--surface2);border-radius:var(--radius-sm);font-size:13px;color:var(--text2);line-height:1.6">
+        <strong style="color:var(--text)">LexiPro</strong> — Professional Vocabulary Builder v1.0<br>
+        ${wordCount} curated word replacements across ${CATEGORIES.length} categories.<br>
+        Uses SM-2 spaced repetition algorithm for efficient learning.
+      </div>
+    </div>
+  `;
+}
+
+function toggleDarkMode() {
+  applyDarkMode(!state.darkMode);
+  renderSettings();
+}
+
+function resetData() {
+  if (!confirm('Are you sure you want to reset all progress? This cannot be undone.')) return;
+  if (!confirm('All your learning data will be permanently deleted. Continue?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(STREAK_KEY);
+  state.progress = {};
+  state.streakData = { days: {}, currentStreak: 0, longestStreak: 0 };
+  showToast('All data has been reset');
+  renderLearn();
+  renderProgress();
+  renderSettings();
+}
+
+function exportData() {
+  // Build a print-friendly view temporarily
+  const printWin = window.open('', '_blank');
+  if (!printWin) {
+    showToast('Please allow pop-ups for PDF export');
+    return;
+  }
+
+  let html = `<!DOCTYPE html><html><head><title>LexiPro - Vocabulary Export</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:40px;color:#333;max-width:800px;margin:0 auto}
+    h1{font-size:28px;color:#4f46e5;margin-bottom:4px}
+    .sub{font-size:14px;color:#666;margin-bottom:24px;border-bottom:2px solid #4f46e5;padding-bottom:12px}
+    h2{font-size:20px;color:#333;margin:24px 0 12px;border-bottom:1px solid #ddd;padding-bottom:6px}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px}
+    th{text-align:left;padding:8px 10px;background:#f5f5f5;border-bottom:2px solid #ddd;font-weight:600}
+    td{padding:7px 10px;border-bottom:1px solid #eee;vertical-align:top}
+    .prof{color:#4f46e5;font-weight:600}
+    .diff{font-size:11px;color:#999}
+    .cat{font-size:11px;color:#666;background:#f0f0f0;padding:1px 6px;border-radius:3px;display:inline-block}
+    .footer{text-align:center;font-size:12px;color:#999;margin-top:40px;border-top:1px solid #ddd;padding-top:12px}
+    @media print{body{padding:20px}}
+  </style></head><body>
+  <h1>LexiPro Vocabulary</h1>
+  <div class="sub">Professional Word Replacements — ${WORD_BANK.length} words · Generated ${new Date().toLocaleDateString()}</div>`;
+
+  const grouped = {};
+  for (const w of WORD_BANK) {
+    if (!grouped[w.category]) grouped[w.category] = [];
+    grouped[w.category].push(w);
+  }
+
+  for (const cat of Object.keys(grouped)) {
+    html += `<h2>${cat}</h2><table><tr><th>Common Phrase</th><th>Professional Word</th><th>Definition</th><th>Example</th><th>Diff</th></tr>`;
+    for (const w of grouped[cat]) {
+      html += `<tr><td>${w.common}</td><td class="prof">${w.professional}</td><td>${w.definition}</td><td><em>"${w.example}"</em></td><td class="diff">${'•'.repeat(w.difficulty)}</td></tr>`;
+    }
+    html += `</table>`;
+  }
+
+  html += `<div class="footer">LexiPro — Built with SM-2 spaced repetition · lexipro.app</div></body></html>`;
+
+  printWin.document.write(html);
+  printWin.document.close();
+  printWin.focus();
+  setTimeout(() => printWin.print(), 500);
+}
+
+// ===== TAB NAVIGATION =====
+function switchTab(tabName) {
+  state.currentTab = tabName;
+  // Update nav
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  // Show/hide content
+  document.querySelectorAll('.tab-content').forEach(el => {
+    el.classList.remove('active');
+  });
+  const tabMap = { Learn: 'tabLearn', Quiz: 'tabQuiz', Progress: 'tabProgress', Settings: 'tabSettings' };
+  $(tabMap[tabName]).classList.add('active');
+
+  // Render
+  switch (tabName) {
+    case 'Learn': renderLearn(); break;
+    case 'Quiz': renderQuiz(); break;
+    case 'Progress': renderProgress(); break;
+    case 'Settings': renderSettings(); break;
+  }
+
+  // Scroll to top
+  mainContent.scrollTop = 0;
+}
+
+// ===== EVENT BINDING =====
+document.addEventListener('DOMContentLoaded', function() {
+  // Dark mode
+  applyDarkMode(state.darkMode);
+
+  // Populate categories
+  const catSelect = $('catFilter');
+  for (const cat of CATEGORIES) {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    catSelect.appendChild(opt);
+  }
+
+  // Tab nav
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Search input
+  $('searchInput').addEventListener('input', function() {
+    renderLearn();
+  });
+
+  // Category filter
+  catSelect.addEventListener('change', function() {
+    renderLearn();
+  });
+
+  // Initial render
+  renderLearn();
+});
+
+// Make functions globally accessible for inline onclick
+window.toggleFlip = toggleFlip;
+window.reviewWord = reviewWord;
+window.showAllWords = showAllWords;
+window.backToFlashcard = backToFlashcard;
+window.showWordDetail = showWordDetail;
+window.reviewFromDetail = reviewFromDetail;
+window.selectQuizType = selectQuizType;
+window.startQuiz = startQuiz;
+window.answerMC = answerMC;
+window.submitFill = submitFill;
+window.toggleFlipQuiz = toggleFlipQuiz;
+window.rateFlip = rateFlip;
+window.nextQuizQuestion = nextQuizQuestion;
+window.retryQuiz = retryQuiz;
+window.exitQuiz = exitQuiz;
+window.toggleDarkMode = toggleDarkMode;
+window.resetData = resetData;
+window.exportData = exportData;
+</script>
+</body>
+</html>
